@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "d1-habit-tracker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-23",
+  "assets": {
+    "directory": "./public"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "d1-habit-tracker-db",
+      "database_id": "e362f859-92fc-4e36-87c5-9dcbd6c69a3d"
+    }
+  ]
+}

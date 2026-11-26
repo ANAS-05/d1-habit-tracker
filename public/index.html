@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Habit Ledger — Daily Streaks on D1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">
+          <h1>Habit Ledger</h1>
+          <p class="subtitle">Daily streak tracking backed by Cloudflare D1</p>
+        </div>
+
+        <form id="create-habit-form" class="create-form" novalidate>
+          <label class="sr-only" for="new-habit-title">New habit title</label>
+          <input
+            id="new-habit-title"
+            name="title"
+            type="text"
+            placeholder="New habit, e.g. Read 20 pages"
+            autocomplete="off"
+            maxlength="120"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Add habit</button>
+        </form>
+      </header>
+
+      <main class="ledger" aria-live="polite">
+        <aside class="sidebar" aria-label="Your habits">
+          <div class="panel-header">
+            <h2>Your habits</h2>
+            <span id="habit-count" class="count-pill">0</span>
+          </div>
+
+          <ul id="habit-list" class="habit-list"></ul>
+
+          <div id="sidebar-empty" class="empty-note" hidden>
+            No habits yet. Add your first habit above to start tracking daily streaks.
+          </div>
+        </aside>
+
+        <section class="workspace" aria-label="Selected habit details">
+          <div id="feedback-banner" class="feedback" hidden>
+            <span id="feedback-text"></span>
+            <button
+              type="button"
+              id="replay-btn"
+              class="btn btn-inline"
+              hidden
+            >
+              Replay same key
+            </button>
+          </div>
+
+          <div id="workspace-empty" class="workspace-empty">
+            <h2>Select a habit to inspect its streak</h2>
+            <p>
+              Choose a habit from the list or create a new one above to log completions,
+              inspect your cadence strip, and test idempotent updates.
+            </p>
+          </div>
+
+          <div id="workspace-content" hidden>
+            <div class="habit-hero">
+              <div class="hero-top">
+                <h2 id="detail-title">Habit title</h2>
+                <button
+                  type="button"
+                  id="refresh-habit-btn"
+                  class="btn btn-ghost"
+                >
+                  Refresh
+                </button>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat">
+                  <span class="stat-label">Current streak</span>
+                  <strong id="detail-current-streak" class="stat-value accent">0 days</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Best streak</span>
+                  <strong id="detail-best-streak" class="stat-value">0 days</strong>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Last logged</span>
+                  <strong id="detail-last-date" class="stat-value">Never</strong>
+                </div>
+              </div>
+
+              <div class="cadence-block">
+                <div class="cadence-header">
+                  <span>21-day cadence</span>
+                  <span id="cadence-range" class="cadence-range"></span>
+                </div>
+                <div id="cadence-strip" class="cadence-strip" role="list"></div>
+              </div>
+            </div>
+
+            <div class="checkin-block">
+              <h3>Log a completion</h3>
+              <form id="complete-form" class="complete-form" novalidate>
+                <div class="field date-field">
+                  <label id="log-date-label" for="date-trigger">Date</label>
+                  <div class="date-picker" id="date-picker">
+                    <button
+                      type="button"
+                      id="date-trigger"
+                      class="date-trigger"
+                      aria-haspopup="dialog"
+                      aria-expanded="false"
+                      aria-labelledby="log-date-label date-trigger-text"
+                    >
+                      <svg
+                        class="date-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </svg>
+                      <span id="date-trigger-text">Select date</span>
+                    </button>
+
+                    <div
+                      id="date-popover"
+                      class="date-popover"
+                      role="dialog"
+                      aria-label="Choose completion date"
+                      hidden
+                    >
+                      <div class="cal-header">
+                        <button
+                          type="button"
+                          id="cal-prev"
+                          class="cal-nav-btn"
+                          aria-label="Previous month"
+                        >
+                          ‹
+                        </button>
+                        <span id="cal-month-label" class="cal-month-label"></span>
+                        <button
+                          type="button"
+                          id="cal-next"
+                          class="cal-nav-btn"
+                          aria-label="Next month"
+                        >
+                          ›
+                        </button>
+                      </div>
+                      <div class="cal-weekdays" aria-hidden="true">
+                        <span>Su</span>
+                        <span>Mo</span>
+                        <span>Tu</span>
+                        <span>We</span>
+                        <span>Th</span>
+                        <span>Fr</span>
+                        <span>Sa</span>
+                      </div>
+                      <div id="cal-grid" class="cal-grid" role="grid"></div>
+                      <div class="cal-footer">
+                        <button type="button" id="cal-today" class="btn btn-inline">
+                          Today
+                        </button>
+                        <button type="button" id="cal-close" class="btn btn-inline">
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="field field-grow">
+                  <label for="log-note">Note (optional)</label>
+                  <input
+                    id="log-note"
+                    name="note"
+                    type="text"
+                    placeholder="What helped you stay consistent?"
+                    maxlength="240"
+                  />
+                </div>
+                <div class="field field-action">
+                  <button type="submit" class="btn btn-primary">
+                    Mark day complete
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="history-block">
+              <div class="panel-header">
+                <h3>Completion history</h3>
+                <span id="log-count" class="count-pill">0 logs</span>
+              </div>
+
+              <div id="logs-empty" class="empty-note" hidden>
+                No completions recorded yet. Log a date above to start your streak.
+              </div>
+
+              <ul id="log-list" class="log-list"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
